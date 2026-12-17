@@ -1,0 +1,5 @@
+# Used as both the interactive .bashrc and non-interactive BASH_ENV.
+source "${SLAM_WS:?}/tools/env/slam_env.sh" || {
+  echo "[container_bashrc] Failed to load the SLAM environment." >&2
+  return 1
+}

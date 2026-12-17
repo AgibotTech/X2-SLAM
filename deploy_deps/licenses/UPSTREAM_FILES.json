@@ -1,0 +1,358 @@
+[
+  {
+    "file": "licenses/opencv-4.8.0/3rdparty/cpufeatures/LICENSE",
+    "upstream_file": "3rdparty/cpufeatures/LICENSE",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/3rdparty/cpufeatures/LICENSE",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 577,
+    "sha256": "c870d52f42a8f93023b99a85fe68d02637d6b04e5f35bbcd7f98759adb4e4d49"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/3rdparty/ffmpeg/license.txt",
+    "upstream_file": "3rdparty/ffmpeg/license.txt",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/3rdparty/ffmpeg/license.txt",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 27393,
+    "sha256": "1f9d4168b4a9a2bdd1851023735a41d0ab09ffa5fcc1a721a99ebc1d7d35a9c5"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/3rdparty/flatbuffers/LICENSE.txt",
+    "upstream_file": "3rdparty/flatbuffers/LICENSE.txt",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/3rdparty/flatbuffers/LICENSE.txt",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 11358,
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/3rdparty/include/opencl/LICENSE.txt",
+    "upstream_file": "3rdparty/include/opencl/LICENSE.txt",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/3rdparty/include/opencl/LICENSE.txt",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 1309,
+    "sha256": "cfaceadff07c2c9458283079cd0166872aa2d93d5c480f1f417be321aa7e0f4d"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/3rdparty/ittnotify/src/ittnotify/LICENSE.GPL",
+    "upstream_file": "3rdparty/ittnotify/src/ittnotify/LICENSE.GPL",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/3rdparty/ittnotify/src/ittnotify/LICENSE.GPL",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 17558,
+    "sha256": "d91b925f4e9000a4ae1f7218fa6b3b29a411126ae93959736a72cee43027ad2c"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/3rdparty/libjasper/LICENSE",
+    "upstream_file": "3rdparty/libjasper/LICENSE",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/3rdparty/libjasper/LICENSE",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 2744,
+    "sha256": "edf9f4257cc33a1f396f9b062ca4a01dca7c79747c7d85b8947e603e5166760e"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/3rdparty/libjasper/copyright",
+    "upstream_file": "3rdparty/libjasper/copyright",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/3rdparty/libjasper/copyright",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 3042,
+    "sha256": "86c11bd7b94d24d6c372bd95f8d8998b8a69c7d82a91dd0247878b28223feabe"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/3rdparty/libjpeg-turbo/LICENSE.md",
+    "upstream_file": "3rdparty/libjpeg-turbo/LICENSE.md",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/3rdparty/libjpeg-turbo/LICENSE.md",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 5213,
+    "sha256": "ee1eaf194d5924b6360af8a6ba6a4e1554037091f7505943300cdeec65f1aebb"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/3rdparty/libpng/LICENSE",
+    "upstream_file": "3rdparty/libpng/LICENSE",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/3rdparty/libpng/LICENSE",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 5345,
+    "sha256": "bf5e22b9dce8464064ae17a48ea1133c3369ac9e1d80ef9e320e5219aa14ea9b"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/3rdparty/libspng/LICENSE",
+    "upstream_file": "3rdparty/libspng/LICENSE",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/3rdparty/libspng/LICENSE",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 1340,
+    "sha256": "f5ff365c986cfc9b2f7f2c1e7fe28d2390a5e18a96300649fa5504dc7799b45f"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/3rdparty/libtiff/COPYRIGHT",
+    "upstream_file": "3rdparty/libtiff/COPYRIGHT",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/3rdparty/libtiff/COPYRIGHT",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 1146,
+    "sha256": "fbd6fed7938541d2c809c0826225fc85e551fdbfa8732b10f0c87e0847acafd7"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/3rdparty/libwebp/COPYING",
+    "upstream_file": "3rdparty/libwebp/COPYING",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/3rdparty/libwebp/COPYING",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 1496,
+    "sha256": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/3rdparty/openexr/AUTHORS.ilmbase",
+    "upstream_file": "3rdparty/openexr/AUTHORS.ilmbase",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/3rdparty/openexr/AUTHORS.ilmbase",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 336,
+    "sha256": "3d01213ed07453794228b95e41fd5897bad65e1342ebfdefbe52311d6e1adcb4"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/3rdparty/openexr/AUTHORS.openexr",
+    "upstream_file": "3rdparty/openexr/AUTHORS.openexr",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/3rdparty/openexr/AUTHORS.openexr",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 1253,
+    "sha256": "35560b29d013ceea33c66e8a0dfa4fc41768302e441c49bf98a3cffffbc17bde"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/3rdparty/openexr/LICENSE",
+    "upstream_file": "3rdparty/openexr/LICENSE",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/3rdparty/openexr/LICENSE",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 1697,
+    "sha256": "14eba5f05238f57c77e94f0ebd29a0b3736ba0456ff990cda16e21b6903ac453"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/3rdparty/openjpeg/AUTHORS.md",
+    "upstream_file": "3rdparty/openjpeg/AUTHORS.md",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/3rdparty/openjpeg/AUTHORS.md",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 712,
+    "sha256": "cf22e984f9fbb9be7550e9a94120595ba8c4a7de0d63f47d3725f4b2e28a4387"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/3rdparty/openjpeg/LICENSE",
+    "upstream_file": "3rdparty/openjpeg/LICENSE",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/3rdparty/openjpeg/LICENSE",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 2112,
+    "sha256": "a6af136f3e15038a666b61f376612a07d9a4e48cb7c01adbf3e33b3f14ab49b6"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/3rdparty/protobuf/LICENSE",
+    "upstream_file": "3rdparty/protobuf/LICENSE",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/3rdparty/protobuf/LICENSE",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 1732,
+    "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/3rdparty/quirc/LICENSE",
+    "upstream_file": "3rdparty/quirc/LICENSE",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/3rdparty/quirc/LICENSE",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 790,
+    "sha256": "f64a0d2030dd3bb501f303eb66097ed92cd0c63f824e515b1116dafbce5346fe"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/3rdparty/zlib/LICENSE",
+    "upstream_file": "3rdparty/zlib/LICENSE",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/3rdparty/zlib/LICENSE",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 1002,
+    "sha256": "845efc77857d485d91fb3e0b884aaa929368c717ae8186b66fe1ed2495753243"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/COPYRIGHT",
+    "upstream_file": "COPYRIGHT",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/COPYRIGHT",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 733,
+    "sha256": "bba849c98da85a2b27b86113284a90812c959b1c1fc4ed67de9355475d1e6831"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/LICENSE",
+    "upstream_file": "LICENSE",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/LICENSE",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 11358,
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/doc/LICENSE_BSD.txt",
+    "upstream_file": "doc/LICENSE_BSD.txt",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/doc/LICENSE_BSD.txt",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 2294,
+    "sha256": "a5a7cf90fe5ac9763baad852cf69cf9d9b89bff934a679fdc5c8fcecaeba9a25"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/doc/LICENSE_CHANGE_NOTICE.txt",
+    "upstream_file": "doc/LICENSE_CHANGE_NOTICE.txt",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/doc/LICENSE_CHANGE_NOTICE.txt",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 2763,
+    "sha256": "9b1b852ba5eaa8d89938d2368ec57eb4fa3c4acc83ff2d87109c157764c11f2a"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/modules/core/3rdparty/SoftFloat/COPYING.txt",
+    "upstream_file": "modules/core/3rdparty/SoftFloat/COPYING.txt",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/modules/core/3rdparty/SoftFloat/COPYING.txt",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 1732,
+    "sha256": "0c5b08365136da52639d777f1ebfc03988b0169d80655c90c59f1b3fa3e526a2"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/modules/dnn/src/torch/COPYRIGHT.txt",
+    "upstream_file": "modules/dnn/src/torch/COPYRIGHT.txt",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/modules/dnn/src/torch/COPYRIGHT.txt",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 2046,
+    "sha256": "c5ced63019efecf865d6e65d33495507ba5e744fb9d648f2a2f142a169cafae5"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/modules/highgui/src/files_Qt/Material/LICENSE",
+    "upstream_file": "modules/highgui/src/files_Qt/Material/LICENSE",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/modules/highgui/src/files_Qt/Material/LICENSE",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 11357,
+    "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/inline-notices/Carotene-definitions.hpp.license.txt",
+    "upstream_file": "3rdparty/carotene/include/carotene/definitions.hpp",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/3rdparty/carotene/include/carotene/definitions.hpp",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "extraction": "Original leading license comment; no code copied",
+    "bytes": 2005,
+    "sha256": "90737e4d135451d474c5617217d425b2b3e0895d4ea6e76f88585673ab9fbf26"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/inline-notices/Carotene-common.cpp.license.txt",
+    "upstream_file": "3rdparty/carotene/src/common.cpp",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/3rdparty/carotene/src/common.cpp",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "extraction": "Original leading license comment; no code copied",
+    "bytes": 2005,
+    "sha256": "2a344ef46b94e5c9d328a93bd7e3c38f9fe3d90331ba2cd50906ecbc73af1f1b"
+  },
+  {
+    "file": "licenses/livox-sdk2-v1.3.1/3rdparty/FastCRC/LICENSE.md",
+    "upstream_file": "3rdparty/FastCRC/LICENSE.md",
+    "source": "https://github.com/Livox-SDK/Livox-SDK2/blob/f5d9375f84efe2b15bc0a052d3e18482ed13adf4/3rdparty/FastCRC/LICENSE.md",
+    "revision": "f5d9375f84efe2b15bc0a052d3e18482ed13adf4",
+    "bytes": 1071,
+    "sha256": "2cdf510c5ad25585baf540ce3867879baaa80238c0bb29cdbe661435e6ea1c3d"
+  },
+  {
+    "file": "licenses/livox-sdk2-v1.3.1/3rdparty/rapidjson/license.txt",
+    "upstream_file": "3rdparty/rapidjson/license.txt",
+    "source": "https://github.com/Livox-SDK/Livox-SDK2/blob/f5d9375f84efe2b15bc0a052d3e18482ed13adf4/3rdparty/rapidjson/license.txt",
+    "revision": "f5d9375f84efe2b15bc0a052d3e18482ed13adf4",
+    "bytes": 5152,
+    "sha256": "a140e5d46fe734a1c78f1a3c3ef207871dd75648be71fdda8e309b23ab8b1f32"
+  },
+  {
+    "file": "licenses/livox-sdk2-v1.3.1/3rdparty/spdlog/LICENSE",
+    "upstream_file": "3rdparty/spdlog/LICENSE",
+    "source": "https://github.com/Livox-SDK/Livox-SDK2/blob/f5d9375f84efe2b15bc0a052d3e18482ed13adf4/3rdparty/spdlog/LICENSE",
+    "revision": "f5d9375f84efe2b15bc0a052d3e18482ed13adf4",
+    "bytes": 1120,
+    "sha256": "9eb46fbd9cbdb0793e496ab744aa2e290b4e39825a2da5cba3ba6fa36bb25683"
+  },
+  {
+    "file": "licenses/livox-sdk2-v1.3.1/3rdparty/spdlog/spdlog/fmt/bundled/LICENSE.rst",
+    "upstream_file": "3rdparty/spdlog/spdlog/fmt/bundled/LICENSE.rst",
+    "source": "https://github.com/Livox-SDK/Livox-SDK2/blob/f5d9375f84efe2b15bc0a052d3e18482ed13adf4/3rdparty/spdlog/spdlog/fmt/bundled/LICENSE.rst",
+    "revision": "f5d9375f84efe2b15bc0a052d3e18482ed13adf4",
+    "bytes": 1310,
+    "sha256": "560d39617dfb4b4e4088597291a070ed6c3a8d67668114ed475c673430c3e49a"
+  },
+  {
+    "file": "licenses/livox-sdk2-v1.3.1/LICENSE.txt",
+    "upstream_file": "LICENSE.txt",
+    "source": "https://github.com/Livox-SDK/Livox-SDK2/blob/f5d9375f84efe2b15bc0a052d3e18482ed13adf4/LICENSE.txt",
+    "revision": "f5d9375f84efe2b15bc0a052d3e18482ed13adf4",
+    "bytes": 13252,
+    "sha256": "8a71b3149554ec5b7df17087e63affedc4c0dbc7fb65bfe5495cdf86224fa85f"
+  },
+  {
+    "file": "licenses/ade-v0.1.2a/LICENSE",
+    "upstream_file": "LICENSE",
+    "source": "https://github.com/opencv/ade/blob/7f3635095cb19a49aafc777f22ad0d73eb65cb93/LICENSE",
+    "revision": "7f3635095cb19a49aafc777f22ad0d73eb65cb93",
+    "bytes": 11358,
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/inline-notices/Caffe-BSD-from-proto.txt",
+    "upstream_file": "modules/dnn/src/caffe/opencv-caffe.proto",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/modules/dnn/src/caffe/opencv-caffe.proto",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "extraction": "Original leading copyright/license comment",
+    "bytes": 2268,
+    "sha256": "3ccf78ca6cb5554615d52fc41f572682531199e3c7bbff0119500a34bf6269c1"
+  },
+  {
+    "file": "licenses/eigen-3.4.0/COPYING.APACHE",
+    "upstream_file": "COPYING.APACHE",
+    "source": "https://github.com/eigen-mirror/eigen/blob/3147391d946bb4b6c68edd901f2add6ac1f31f8c/COPYING.APACHE",
+    "revision": "3147391d946bb4b6c68edd901f2add6ac1f31f8c",
+    "bytes": 11362,
+    "sha256": "03379001a7b12a2ec997a25554247d985270b353c10d5bafee9ac8d6519820b7"
+  },
+  {
+    "file": "licenses/eigen-3.4.0/COPYING.BSD",
+    "upstream_file": "COPYING.BSD",
+    "source": "https://github.com/eigen-mirror/eigen/blob/3147391d946bb4b6c68edd901f2add6ac1f31f8c/COPYING.BSD",
+    "revision": "3147391d946bb4b6c68edd901f2add6ac1f31f8c",
+    "bytes": 1517,
+    "sha256": "51928dce36213c5333ba3172e847d735d4c6e9b7ff2722a326c49067155b82eb"
+  },
+  {
+    "file": "licenses/eigen-3.4.0/COPYING.GPL",
+    "upstream_file": "COPYING.GPL",
+    "source": "https://github.com/eigen-mirror/eigen/blob/3147391d946bb4b6c68edd901f2add6ac1f31f8c/COPYING.GPL",
+    "revision": "3147391d946bb4b6c68edd901f2add6ac1f31f8c",
+    "bytes": 35147,
+    "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+  },
+  {
+    "file": "licenses/eigen-3.4.0/COPYING.LGPL",
+    "upstream_file": "COPYING.LGPL",
+    "source": "https://github.com/eigen-mirror/eigen/blob/3147391d946bb4b6c68edd901f2add6ac1f31f8c/COPYING.LGPL",
+    "revision": "3147391d946bb4b6c68edd901f2add6ac1f31f8c",
+    "bytes": 26530,
+    "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
+  },
+  {
+    "file": "licenses/eigen-3.4.0/COPYING.MINPACK",
+    "upstream_file": "COPYING.MINPACK",
+    "source": "https://github.com/eigen-mirror/eigen/blob/3147391d946bb4b6c68edd901f2add6ac1f31f8c/COPYING.MINPACK",
+    "revision": "3147391d946bb4b6c68edd901f2add6ac1f31f8c",
+    "bytes": 2193,
+    "sha256": "c87b7f8ee88f6195e91743820c00354833583aef091b72e2d4a49c8e28e798a0"
+  },
+  {
+    "file": "licenses/eigen-3.4.0/COPYING.MPL2",
+    "upstream_file": "COPYING.MPL2",
+    "source": "https://github.com/eigen-mirror/eigen/blob/3147391d946bb4b6c68edd901f2add6ac1f31f8c/COPYING.MPL2",
+    "revision": "3147391d946bb4b6c68edd901f2add6ac1f31f8c",
+    "bytes": 16726,
+    "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85"
+  },
+  {
+    "file": "licenses/eigen-3.4.0/COPYING.README",
+    "upstream_file": "COPYING.README",
+    "source": "https://github.com/eigen-mirror/eigen/blob/3147391d946bb4b6c68edd901f2add6ac1f31f8c/COPYING.README",
+    "revision": "3147391d946bb4b6c68edd901f2add6ac1f31f8c",
+    "bytes": 779,
+    "sha256": "c83230b770f17ef1386ea1fd3681271dd98aa93646bdbfb5bff3a1b7050fff9d"
+  },
+  {
+    "file": "licenses/opencv-4.8.0/3rdparty/ittnotify/src/ittnotify/LICENSE.BSD",
+    "upstream_file": "3rdparty/ittnotify/src/ittnotify/LICENSE.BSD",
+    "source": "https://github.com/opencv/opencv/blob/f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef/3rdparty/ittnotify/src/ittnotify/LICENSE.BSD",
+    "revision": "f9a59f2592993d3dcc080e495f4f5e02dd8ec7ef",
+    "bytes": 1481,
+    "sha256": "77cf47aa88df151faba9db8bbbfcff8e83dbe5f0ff0dac3ef76e63217f579a55",
+    "note": "Original non-UTF-8 bullet characters retained unchanged."
+  }
+]

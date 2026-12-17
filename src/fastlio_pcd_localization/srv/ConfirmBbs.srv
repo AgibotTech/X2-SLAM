@@ -1,0 +1,7 @@
+# 人工确认 3D-BBS 冷启动候选。command 只接受 "yes"/"no"（大小写不敏感）。
+# yes: 通过，继续进入多帧 ICP 确认流程。
+# no : 否决，本次定位判失败，需要重新启动任务。
+string command
+---
+bool success
+string message

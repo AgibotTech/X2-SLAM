@@ -1,0 +1,18 @@
+build/
+install/
+log/
+*.pyc
+__pycache__/
+.vscode/
+.idea/
+*.bak.*
+*.host-bak.*
+/build_ctr/
+/install_ctr/
+/rtabmap_maps/
+/pcd/
+/third_party/
+/aimdk-slam*.tar*
+# Track the Dockerfile build input; keep other new dependency archives out.
+/deploy_deps/*.tar.gz
+!/deploy_deps/host_usr_local_opencv_livox.tar.gz

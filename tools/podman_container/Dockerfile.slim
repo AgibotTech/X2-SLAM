@@ -1,0 +1,83 @@
+# From the repository root:
+# podman build --pull=never -t agi/aimdk-slam:v1 -f tools/podman_container/Dockerfile.slim deploy_deps
+FROM agi/aimdk-dev:dev
+
+# Keep the snapshot's original notices and provenance with every built image.
+COPY LICENSES.md /usr/local/share/licenses/aimdk-slam-deps/README.md
+COPY licenses/ /usr/local/share/licenses/aimdk-slam-deps/licenses/
+RUN cd /usr/local/share/licenses/aimdk-slam-deps/licenses && sha256sum -c SHA256SUMS
+
+RUN apt-get update && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        libpcl-dev libeigen3-dev libflann-dev libvtk9-dev libqhull-dev \
+        libopenni-dev libopenni2-dev libusb-1.0-0-dev libjsoncpp-dev \
+        libproj-dev libgdal-dev liborocos-kdl-dev libyaml-cpp-dev \
+        libgtk2.0-0 && \
+    apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# Install the verified MiniZip backport in the default README build.
+COPY minizip/artifacts/ /tmp/aimdk-minizip/
+RUN cd /tmp/aimdk-minizip && sha256sum -c packages.SHA256SUMS && \
+    dpkg -i libminizip1_1.1-8build1+aimdk1_arm64.deb libminizip-dev_1.1-8build1+aimdk1_arm64.deb && \
+    mkdir -p /usr/local/share/licenses/aimdk-minizip && \
+    cp minizip-1.1-8build1+aimdk1-source.tar.gz packages.SHA256SUMS /usr/local/share/licenses/aimdk-minizip/ && \
+    rm -rf /tmp/aimdk-minizip && ldconfig
+
+# ARM64 OpenCV 4.8.0 (including stitching/dnn/flann) and Livox headers/library.
+# ROS and the CUDA toolchain remain host mounts; SLAM source stays in the workspace.
+COPY host_usr_local_opencv_livox.tar.gz /tmp/host_usr_local_opencv_livox.tar.gz
+RUN echo '598e9599b71788fb623cd56444b372592fee20c8d233c8c1514e08c873824237  /tmp/host_usr_local_opencv_livox.tar.gz' | sha256sum -c - && \
+    tar xzf /tmp/host_usr_local_opencv_livox.tar.gz -C / && \
+    rm /tmp/host_usr_local_opencv_livox.tar.gz && \
+    ldconfig && \
+    test -f /usr/local/lib/libopencv_stitching.so.4.8.0 && \
+    test -f /usr/local/lib/libopencv_dnn.so.4.8.0 && \
+    test -f /usr/local/lib/libopencv_flann.so.4.8.0 && \
+    test -f /usr/local/lib/liblivox_lidar_sdk_shared.so && \
+    test -f /usr/local/include/opencv4/opencv2/core.hpp && \
+    test -f /usr/local/include/livox_lidar_def.h && \
+    test -f /usr/local/lib/cmake/opencv4/OpenCVConfig.cmake
+
+# Build the OpenCV 4.8 legacy ArUco API against the bundled objdetect module.
+# RTAB-Map 0.23.7 needs both the CMake component and HAVE_OPENCV_ARUCO.
+ARG OPENCV_CONTRIB_URL=https://codeload.github.com/opencv/opencv_contrib/tar.gz/refs/tags/4.8.0
+RUN set -eu; \
+    if ! command -v curl >/dev/null || ! command -v g++ >/dev/null || \
+       ! test -s /etc/ssl/certs/ca-certificates.crt; then \
+        apt-get update; \
+        DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates curl g++; \
+        apt-get clean; \
+        rm -rf /var/lib/apt/lists/*; \
+    fi; \
+    work="$(mktemp -d)"; \
+    trap 'rm -rf "$work"' EXIT; \
+    curl --fail --show-error --silent --location --proto '=https' --proto-redir '=https' \
+        --retry 3 --connect-timeout 15 --max-time 120 \
+        --output "$work/opencv_contrib.tar.gz" -- "$OPENCV_CONTRIB_URL"; \
+    printf '%s  %s\n' b4aef0f25a22edcd7305df830fa926ca304ea9db65de6ccd02f6cfa5f3357dbb \
+        "$work/opencv_contrib.tar.gz" | sha256sum -c -; \
+    mkdir "$work/source"; \
+    tar -xzf "$work/opencv_contrib.tar.gz" -C "$work/source" \
+        opencv_contrib-4.8.0/modules/aruco opencv_contrib-4.8.0/LICENSE; \
+    contrib="$work/source/opencv_contrib-4.8.0"; \
+    aruco="$contrib/modules/aruco"; \
+    config=/usr/local/lib/cmake/opencv4/OpenCVConfig.cmake; \
+    modules=/usr/local/include/opencv4/opencv2/opencv_modules.hpp; \
+    g++ -std=c++11 -O2 -DNDEBUG -fPIC -shared \
+        -I"$aruco/include" -I/usr/local/include/opencv4 \
+        "$aruco/src/aruco.cpp" "$aruco/src/aruco_calib.cpp" "$aruco/src/charuco.cpp" \
+        -L/usr/local/lib -Wl,-rpath-link,/usr/local/lib \
+        -Wl,--no-undefined,-soname,libopencv_aruco.so.408 \
+        -lopencv_objdetect -lopencv_calib3d -lopencv_imgproc -lopencv_core \
+        -o "$work/libopencv_aruco.so.4.8.0"; \
+    install -m 755 "$work/libopencv_aruco.so.4.8.0" /usr/local/lib/; \
+    ldconfig; \
+    ln -s libopencv_aruco.so.408 /usr/local/lib/libopencv_aruco.so; \
+    cp -R "$aruco/include/opencv2/." /usr/local/include/opencv4/opencv2/; \
+    install -m 644 "$contrib/LICENSE" /usr/local/share/licenses/aimdk-slam-deps/opencv_contrib-4.8.0-LICENSE; \
+    grep -q '^set(OpenCV_LIB_COMPONENTS .*opencv_objdetect' "$config"; \
+    grep -q '^#define HAVE_OPENCV_OBJDETECT$' "$modules"; \
+    sed -i '/^#define HAVE_OPENCV_OBJDETECT$/a #define HAVE_OPENCV_ARUCO' "$modules"; \
+    sed -i '/^set(OpenCV_LIB_COMPONENTS /a\list(APPEND OpenCV_LIB_COMPONENTS opencv_aruco)\nif(NOT TARGET opencv_aruco)\n  add_library(opencv_aruco SHARED IMPORTED)\n  set_target_properties(opencv_aruco PROPERTIES IMPORTED_LOCATION "${OpenCV_INSTALL_PATH}/lib/libopencv_aruco.so.4.8.0" IMPORTED_SONAME "libopencv_aruco.so.408" INTERFACE_LINK_LIBRARIES "opencv_objdetect;opencv_calib3d;opencv_imgproc;opencv_core")\nendif()' "$config"; \
+    test -e /usr/local/lib/libopencv_aruco.so

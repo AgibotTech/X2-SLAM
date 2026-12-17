@@ -1,0 +1,26 @@
+fastlio_bbs_relocalizer:
+  ros__parameters:
+    # RTAB-Map-exported PCD/3D-BBS target directory, in frame `map`.
+    target_clouds_path: ""
+    database_path: ""
+    scan_topic: "/cloud_registered_body_zup"
+    initialpose_topic: "/rtabmap/initialpose"
+    map_frame: "map"
+    min_level_res: 0.2
+    max_level: 6
+    target_leaf_size: 0.1
+    source_leaf_size: 0.2
+    min_scan_range: 0.5
+    max_scan_range: 20.0
+    score_threshold_percentage: 0.55
+    timeout_msec: 10000
+    auto_localize: false
+    publish_initialpose: true
+    release_scan_gate: true
+    output_global_pose_only: false
+    auto_localize_delay_msec: 2000
+    gated_scan_topic: "/rtabmap_scan_cloud_gated"
+    scan_release_delay_msec: 500
+    # body_zup is already gravity aligned, so only yaw is searched.
+    min_yaw: -3.14159265
+    max_yaw: 3.14159265

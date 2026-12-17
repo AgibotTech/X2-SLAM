@@ -1,0 +1,157 @@
+--- a/corelib/include/rtabmap/core/Parameters.h
++++ b/corelib/include/rtabmap/core/Parameters.h
+@@ -414,6 +414,7 @@
+     RTABMAP_PARAM(RGBD, ProximityPathMaxNeighbors,    int, 0,      "Maximum neighbor nodes compared on each path for one-to-many proximity detection. Set to 0 to disable one-to-many proximity detection (by merging the laser scans).");
+     RTABMAP_PARAM(RGBD, ProximityPathRawPosesUsed,    bool, true,  "When comparing to a local path for one-to-many proximity detection, merge the scans using the odometry poses (with neighbor link optimizations) instead of the ones in the optimized local graph.");
+     RTABMAP_PARAM(RGBD, ProximityAngle,               float, 45,   "Maximum angle (degrees) for one-to-one proximity detection.");
++    RTABMAP_PARAM(RGBD, LocalIcpFallback, bool, false, "During incremental ICP mapping, retry visually rejected local candidates with a bounded same-session odometry guess. Requires proximity detection and retains graph validation.");
+     RTABMAP_PARAM(RGBD, ProximityOdomGuess,           bool, false, "Use odometry as motion guess for one-to-one proximity detection.");
+     RTABMAP_PARAM(RGBD, ProximityGlobalScanMap,       bool, false, uFormat("Create a global assembled map from laser scans for one-to-many proximity detection, replacing the original one-to-many proximity detection (i.e., detection against local paths). Only used in localization mode (%s=false), otherwise original one-to-many proximity detection is done. Note also that if graph is modified (i.e., memory management is enabled or robot jumps from one disjoint session to another in same database), the global scan map is cleared and one-to-many proximity detection is reverted to original approach.", kMemIncrementalMemory().c_str()));
+     RTABMAP_PARAM(RGBD, ProximityMergedScanCovFactor, double, 100.0, uFormat("Covariance factor for one-to-many proximity detection (when %s>0 and scans are used).", kRGBDProximityPathMaxNeighbors().c_str()));
+--- a/corelib/src/Rtabmap.cpp
++++ b/corelib/src/Rtabmap.cpp
+@@ -46,6 +46,7 @@
+ #include "rtabmap/core/Compression.h"
+ #include "rtabmap/core/Registration.h"
+ #include "rtabmap/core/RegistrationInfo.h"
++#include "LocalIcpFallback.h"
+ 
+ #include <rtabmap/utilite/ULogger.h>
+ #include <rtabmap/utilite/UFile.h>
+@@ -3089,7 +3090,8 @@
+ 									}
+ 									else
+ 									{
+-										UINFO("Local scan matching rejected: %s", info.rejectedMsg.c_str());
++	                                    UWARN("[Local scan matching] candidate %d -> %d (%d submap poses) rejected: %s",
++                                            signature->id(), nearestId, (int)filteredPath.size(), info.rejectedMsg.c_str());
+ 									}
+ 									if(!_globalScanMap.empty())
+ 									{
+@@ -3129,6 +3131,62 @@
+ 						signature->id(),
+ 						_loopClosureIdentityGuess?Transform::getIdentity():Transform(),
+ 						&info);
++
++                // Visual rejection may still have a locally consistent LiDAR proposal.
++                bool localIcpFallback = Parameters::defaultRGBDLocalIcpFallback();
++                int regStrategy = Parameters::defaultRegStrategy();
++                Parameters::parse(_parameters, Parameters::kRGBDLocalIcpFallback(), localIcpFallback);
++                Parameters::parse(_parameters, Parameters::kRegStrategy(), regStrategy);
++                if(localIcpFallback && _memory->isIncremental() && _proximityBySpace && regStrategy == 1 &&
++                   transform.isNull() && info.rejectedMsg.find("Not enough inliers") == 0)
++                {
++                    const Signature * candidate = _memory->getSignature(_loopClosureHypothesis.first);
++                    auto fromPose = _optimizedPoses.find(_loopClosureHypothesis.first);
++                    auto toPose = _optimizedPoses.find(signature->id());
++                    if(candidate && fromPose != _optimizedPoses.end() && toPose != _optimizedPoses.end())
++                    {
++                        float maxTranslation = Parameters::defaultIcpMaxTranslation();
++                        float maxRotation = Parameters::defaultIcpMaxRotation();
++                        Parameters::parse(_parameters, Parameters::kIcpMaxTranslation(), maxTranslation);
++                        Parameters::parse(_parameters, Parameters::kIcpMaxRotation(), maxRotation);
++                        // Rtabmap stores _proximityAngle in radians; the gate accepts degrees.
++                        const float proximityAngleDeg = _proximityAngle * 180.0f / float(M_PI);
++                        const auto gate = detail::localIcpFallbackGuess(*candidate, *signature,
++                                fromPose->second, toPose->second, _localRadius, proximityAngleDeg,
++                                maxTranslation, maxRotation);
++                        if(gate.eligible())
++                        {
++                            const RegistrationInfo visualInfo = info;
++                            RegistrationInfo icpInfo;
++                            transform = _memory->computeTransform(candidate->id(), signature->id(), gate.guess, &icpInfo);
++                            if(!transform.isNull())
++                            {
++                                info = icpInfo;
++                                // Keep visual statistics distinct from the ICP proposal's covariance.
++                                info.inliers = visualInfo.inliers;
++                                info.inliersRatio = visualInfo.inliersRatio;
++                                info.matches = visualInfo.matches;
++                                info.inliersMeanDistance = visualInfo.inliersMeanDistance;
++                                info.inliersDistribution = visualInfo.inliersDistribution;
++                                info.variance = visualInfo.variance;
++                                UWARN("[Local ICP fallback] proposal %d -> %d passed ICP (ratio=%f correction=%fm/%frad); pending graph validation",
++                                        candidate->id(), signature->id(), icpInfo.icpInliersRatio,
++                                        icpInfo.icpTranslation, icpInfo.icpRotation);
++                            }
++                            else
++                            {
++                                UWARN("[Local ICP fallback] proposal %d -> %d rejected by ICP: %s",
++                                        candidate->id(), signature->id(), icpInfo.rejectedMsg.c_str());
++                            }
++                        }
++                        else
++                        {
++                            UWARN("[Local ICP fallback] skipped %d -> %d: %s",
++                                    candidate->id(), signature->id(), gate.reason.c_str());
++                        }
++                    }
++                }
++
+ 
+ 				loopClosureVisualInliersMeanDist = info.inliersMeanDistance;
+ 				loopClosureVisualInliersDistribution = info.inliersDistribution;
+--- /dev/null
++++ b/corelib/src/LocalIcpFallback.h
+@@ -0,0 +1,61 @@
++// Local ICP proposal gate for RTAB-Map mapping. Graph validation remains mandatory.
++#ifndef RTABMAP_LOCAL_ICP_FALLBACK_H
++#define RTABMAP_LOCAL_ICP_FALLBACK_H
++#include <rtabmap/core/Signature.h>
++#include <algorithm>
++#include <cmath>
++#include <string>
++namespace rtabmap { namespace detail {
++struct LocalIcpFallbackDecision {
++    Transform guess;
++    std::string reason;
++    bool eligible() const { return !guess.isNull(); }
++};
++inline LocalIcpFallbackDecision localIcpFallbackGuess(
++        const Signature & from, const Signature & to,
++        const Transform & mapFrom, const Transform & mapTo,
++        float localRadius, float proximityAngleDeg,
++        float maxTranslation, float maxRotation)
++{
++    LocalIcpFallbackDecision out;
++    if(from.mapId() < 0 || from.mapId() != to.mapId()) {
++        out.reason = "different_mapping_sessions"; return out;
++    }
++    if(from.getPose().isNull() || to.getPose().isNull() || mapFrom.isNull() || mapTo.isNull()) {
++        out.reason = "missing_pose"; return out;
++    }
++    if(localRadius <= 0 || proximityAngleDeg <= 0 || maxTranslation <= 0 || maxRotation <= 0) {
++        out.reason = "disabled_pose_limits"; return out;
++    }
++    const Transform raw = from.getPose().inverse() * to.getPose();
++    const Transform optimized = mapFrom.inverse() * mapTo;
++    const Transform disagreement = raw.inverse() * optimized;
++    const float rawDistance = raw.getNorm();
++    const float mapDistance = optimized.getNorm();
++    const float rawAngle = raw.getAngle(Transform::getIdentity());
++    const float mapAngle = optimized.getAngle(Transform::getIdentity());
++    const float disagreementDistance = disagreement.getNorm();
++    const float disagreementAngle = disagreement.getAngle(Transform::getIdentity());
++    if(!std::isfinite(rawDistance) || !std::isfinite(mapDistance) ||
++       !std::isfinite(rawAngle) || !std::isfinite(mapAngle) ||
++       !std::isfinite(disagreementDistance) || !std::isfinite(disagreementAngle)) {
++        out.reason = "non_finite_pose"; return out;
++    }
++    const float radius = std::min(2.0f, localRadius);
++    const float angle = std::min(45.0f, proximityAngleDeg) * 0.01745329252f;
++    if(rawDistance > radius || mapDistance > radius) {
++        out.reason = "outside_local_radius"; return out;
++    }
++    if(rawAngle > angle || mapAngle > angle) {
++        out.reason = "incompatible_view_direction"; return out;
++    }
++    if(disagreementDistance > std::min(0.3f, maxTranslation) ||
++       disagreementAngle > std::min(0.3f, maxRotation)) {
++        out.reason = "odometry_graph_disagreement"; return out;
++    }
++    out.guess = raw;
++    out.reason = "eligible";
++    return out;
++}
++} }
++#endif

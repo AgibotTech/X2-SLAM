@@ -1,0 +1,85 @@
+fastlio_pcd_localizer:
+  ros__parameters:
+    pcd_path: ""
+    manifest_path: ""
+    database_path: ""
+    allow_unverified_map: false
+    map_frame: "map"
+    odom_frame: "camera_init"
+    body_frame: "body_zup"
+    base_footprint_frame: "base_footprint"
+    imu_topic: "/aima/hal/sensor/lidar_chest_front/imu"
+    publish_tf: true
+    imu_extrapolation_enabled: false
+    tf_publish_rate_hz: 100.0
+    tf_keepalive_rate_hz: 10.0
+    tf_lookup_timeout_sec: 0.10
+    max_scan_age_sec: 10.0
+    scan_match_tolerance_sec: 0.02
+    local_map_xy_radius: 10.0
+    local_map_z_min: -3.0
+    local_map_z_max: 3.2
+    map_grid_cell_size: 2.0
+    map_fine_voxel_size: 0.1
+    map_coarse_voxel_size: 0.2
+    minimum_local_points: 1000
+    registration_rate_hz: 2.0
+    source_voxel_size: 0.2
+    target_voxel_size: 0.2
+    normal_radius: 0.3
+    max_correspondence_distance: 0.3
+    maximum_iterations: 20
+    minimum_correspondences: 30
+    planar_rotation_scale_m: 5.0
+    min_relative_cost_improvement: 0.0
+    cost_plateau_patience: 2
+    crop_source_to_local_map: true
+    # TEMP-ICP-TRACE: one [PCD_ICP_ITER] line per ICP iteration. Matches the
+    # compiled-in default; delete this line with the rest of the probe.
+    icp_iteration_trace: false
+    # [PCD_PROFILE] refine() timing breakdown, disabled per 2026-08-12 request.
+    profile_logging_enabled: false
+    # [PCD_TEMPORAL] interframe-consistency gate log, disabled per 2026-08-12 request.
+    temporal_logging_enabled: false
+    confirmation_count: 3
+    failure_count_to_degraded: 3
+    max_fitness: 0.020
+    min_inlier_ratio: 0.85
+    max_planar_condition_score: 60.0
+    hard_planar_lambda_min: 0.02
+    strong_planar_lambda_min: 0.07
+    max_correction_xy_m: 0.75
+    max_correction_yaw_rad: 0.436332313
+    max_interframe_translation_m: 0.15
+    max_interframe_yaw_rad: 0.034906585
+    tracking_degraded_max_correction_xy_m: 0.3
+    tracking_degraded_max_correction_yaw_rad: 0.08726646259971647
+    # TRACKING-phase conservative map->camera_init correction (slow anchor drift).
+    # Initialization still establishes the first trusted anchor directly; these
+    # only govern steady-state refinement, never the safety gates above.
+    tracking_map_correction_enabled: true
+    tracking_update_alpha: 0.08
+    tracking_update_deadband_xy_m: 0.02
+    tracking_update_deadband_yaw_rad: 0.0087
+    tracking_update_confirm_frames: 1
+    tracking_update_consistency_xy_m: 0.03
+    tracking_update_consistency_yaw_rad: 0.01745
+    tracking_update_max_fitness: 0.012
+    tracking_update_min_inlier_ratio: 0.90
+    tracking_update_min_lambda: 0.07
+    pcd_initial_assembly_enabled: true
+    pcd_initial_max_frames: 30
+    pcd_initial_timeout_sec: 30.0
+    pcd_initial_required_yaw_deg: 90.0
+    pcd_initial_yaw_tolerance_deg: 5.0
+    pcd_initial_frame_yaw_step_deg: 10.0
+    pcd_initial_max_translation: 0.5
+    pcd_initial_voxel_size: 0.1
+    pcd_initial_min_points: 1000
+    pcd_initial_min_range: 0.5
+    pcd_initial_max_range: 100.0
+    pcd_bbs_retry_cooldown_sec: 5.0
+    pcd_provisional_timeout_sec: 30.0
+    pcd_min_bbs_hit_rate: 0.55
+    pcd_bbs_metric_max_age_sec: 2.0
+    bbs_localize_service: "/fastlio_bbs_relocalizer/localize"

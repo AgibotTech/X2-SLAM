@@ -1,0 +1,15 @@
+# Opt-in integration tests, compiling the actual preprocessing and grid node.
+find_package(OpenMP REQUIRED)
+set(security_test_dir "${CMAKE_CURRENT_LIST_DIR}")
+add_executable(security_preprocess "${security_test_dir}/test_preprocess_ros.cpp" src/preprocess.cpp)
+target_include_directories(security_preprocess PRIVATE src ${PCL_INCLUDE_DIRS})
+target_link_libraries(security_preprocess ${PCL_LIBRARIES} OpenMP::OpenMP_CXX)
+ament_target_dependencies(security_preprocess rclcpp sensor_msgs pcl_conversions livox_ros_driver2)
+add_executable(security_grid "${security_test_dir}/test_grid_ros.cpp")
+target_include_directories(security_grid PRIVATE src)
+ament_target_dependencies(security_grid rclcpp nav_msgs)
+foreach(t security_preprocess security_grid)
+  # Assertions remain active even in Release builds.
+  target_compile_options(${t} PRIVATE -UNDEBUG -fsanitize=address,undefined -fno-omit-frame-pointer)
+  target_link_libraries(${t} -fsanitize=address,undefined -static-libasan)
+endforeach()

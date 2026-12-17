@@ -1,0 +1,14 @@
+# Context: directory containing built packages, patched source and deploy_deps/.
+# Pass a verified local base image ID; no apt network resolution during this step.
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+COPY libminizip1_1.1-8build1+aimdk1_arm64.deb libminizip-dev_1.1-8build1+aimdk1_arm64.deb /tmp/minizip-fix/
+RUN dpkg -i /tmp/minizip-fix/*.deb && rm -rf /tmp/minizip-fix && ldconfig && \
+    test "$(dpkg-query -W -f='${Version}' libminizip1)" = '1.1-8build1+aimdk1' && \
+    test "$(dpkg-query -W -f='${Version}' libminizip-dev)" = '1.1-8build1+aimdk1'
+COPY deploy_deps/LICENSES.md /usr/local/share/licenses/aimdk-slam-deps/README.md
+COPY deploy_deps/licenses/ /usr/local/share/licenses/aimdk-slam-deps/licenses/
+RUN cd /usr/local/share/licenses/aimdk-slam-deps/licenses && sha256sum -c SHA256SUMS
+COPY minizip-1.1-8build1+aimdk1-source.tar.gz sources.SHA256SUMS packages.SHA256SUMS /usr/local/share/licenses/aimdk-minizip/
+LABEL org.aimdk.minizip.version="1.1-8build1+aimdk1" \
+      org.aimdk.minizip.patch="https://github.com/madler/zlib/commit/73331a6a0481067628f065ffe87bb1d8f787d10c"

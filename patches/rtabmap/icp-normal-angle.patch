@@ -1,0 +1,58 @@
+--- a/corelib/include/rtabmap/core/Parameters.h
++++ b/corelib/include/rtabmap/core/Parameters.h
+@@ -790,6 +790,7 @@
+     RTABMAP_PARAM(Icp, Strategy,                  int, 0,       "ICP implementation: 0=Point Cloud Library, 1=libpointmatcher, 2=CCCoreLib (CloudCompare).");
+ #endif
+     RTABMAP_PARAM(Icp, MaxTranslation,            float, 0.2,   "Maximum ICP translation correction accepted (m).");
++    RTABMAP_PARAM(Icp, MaxCorrespondenceAngle, float, -1.0, "Maximum angle between corresponding surface normals (rad). Negative uses Icp/MaxRotation; zero disables the normal-angle filter.");
+     RTABMAP_PARAM(Icp, MaxRotation,               float, 0.78,  "Maximum ICP rotation correction accepted (rad).");
+     RTABMAP_PARAM(Icp, VoxelSize,                 float, 0.05,  "Uniform sampling voxel size (0=disabled).");
+     RTABMAP_PARAM(Icp, DownsamplingStep,          int, 1,       "Downsampling step size (1=no sampling). This is done before uniform sampling.");
+--- a/corelib/include/rtabmap/core/RegistrationIcp.h
++++ b/corelib/include/rtabmap/core/RegistrationIcp.h
+@@ -59,6 +59,7 @@
+ 	int _strategy;
+ 	float _maxTranslation;
+ 	float _maxRotation;
++	float _maxCorrespondenceAngle;
+ 	float _voxelSize;
+ 	int _downsamplingStep;
+ 	float _rangeMin;
+--- a/corelib/src/RegistrationIcp.cpp
++++ b/corelib/src/RegistrationIcp.cpp
+@@ -59,6 +59,7 @@
+ 	_strategy(Parameters::defaultIcpStrategy()),
+ 	_maxTranslation(Parameters::defaultIcpMaxTranslation()),
+ 	_maxRotation(Parameters::defaultIcpMaxRotation()),
++	_maxCorrespondenceAngle(Parameters::defaultIcpMaxCorrespondenceAngle()),
+ 	_voxelSize(Parameters::defaultIcpVoxelSize()),
+ 	_downsamplingStep(Parameters::defaultIcpDownsamplingStep()),
+ 	_rangeMin(Parameters::defaultIcpRangeMin()),
+@@ -106,6 +107,8 @@
+ 	Parameters::parse(parameters, Parameters::kIcpStrategy(), _strategy);
+ 	Parameters::parse(parameters, Parameters::kIcpMaxTranslation(), _maxTranslation);
+ 	Parameters::parse(parameters, Parameters::kIcpMaxRotation(), _maxRotation);
++	Parameters::parse(parameters, Parameters::kIcpMaxCorrespondenceAngle(), _maxCorrespondenceAngle);
++	UASSERT(_maxCorrespondenceAngle >= -1.0f && _maxCorrespondenceAngle <= 3.1415927f);
+ 	Parameters::parse(parameters, Parameters::kIcpVoxelSize(), _voxelSize);
+ 	Parameters::parse(parameters, Parameters::kIcpDownsamplingStep(), _downsamplingStep);
+ 	Parameters::parse(parameters, Parameters::kIcpRangeMin(), _rangeMin);
+@@ -232,7 +235,8 @@
+ 			params.clear();
+ 			if(_pointToPlane)
+ 			{
+-				params["maxAngle"] = uNumber2Str(_maxRotation<=0.0f?M_PI:_maxRotation);
++				const float normalAngle = _maxCorrespondenceAngle < 0.0f ? _maxRotation : _maxCorrespondenceAngle;
++			params["maxAngle"] = uNumber2Str(normalAngle<=0.0f?M_PI:normalAngle);
+ 				icp->outlierFilters.push_back(PM::get().OutlierFilterRegistrar.create("SurfaceNormalOutlierFilter", params));
+ 				params.clear();
+ 
+@@ -653,7 +657,7 @@
+ 							fromCloudNormalsRegistered,
+ 							toCloudNormals,
+ 							_maxCorrespondenceDistance,
+-							_maxRotation,
++							_maxCorrespondenceAngle < 0.0f ? _maxRotation : _maxCorrespondenceAngle,
+ 							variance,
+ 							correspondences,
+ 							_reciprocalCorrespondences);

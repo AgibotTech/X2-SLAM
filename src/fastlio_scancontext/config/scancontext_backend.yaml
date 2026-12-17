@@ -1,0 +1,31 @@
+fastlio_scancontext_backend:
+  ros__parameters:
+    map_frame: "map"
+    odom_frame: "camera_init"
+    body_frame: "body"
+    body_zup_frame: "body_zup"
+    base_footprint_frame: "base_footprint"
+    scan_topic: "/cloud_registered_body_zup"
+    odom_topic: "/Odometry"
+    initialpose_topic: "/initialpose"
+
+    # Keyframe / descriptor
+    keyframe_distance_m: 1.0
+    voxel_size: 0.2
+
+    # Scan Context (overrides header defaults; tuned for indoor E1R ~20 m)
+    sc_pc_max_radius: 25.0
+    sc_num_ring: 20
+    sc_num_sector: 60
+    sc_dist_thres: 0.13
+    sc_exclude_recent: 50
+
+    # ICP refinement
+    icp_max_correspondence: 2.0
+    icp_max_iterations: 50
+    icp_fitness_thres: 0.15
+
+    # Pose-graph noise (x y z rx ry rz)
+    prior_noise: [0.15, 0.15, 0.10, 0.20, 0.20, 0.20]
+    odom_noise: [0.05, 0.05, 0.03, 0.005, 0.005, 0.01]
+    loop_noise: [0.10, 0.10, 0.05, 0.01, 0.01, 0.05]

@@ -1,0 +1,4 @@
+# stereo_delta_R.yaml — 双目左右相机相对旋转修正量 (δR)
+# 相对出厂 R_o 的小旋转；单位 rad；与 cv::Rodrigues 一致的旋转向量。
+# 由 stereo_self_calib.py 自动生成，请勿手改。
+delta_R_rvec: [-0.008740, 0.004699, -0.002401]
