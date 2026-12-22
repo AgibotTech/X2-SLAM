@@ -1,4 +1,4 @@
-# Source only: ROS -> SDK -> SLAM -> optional navigation overlay.
+# Source only: ROS -> SDK -> dependencies -> SLAM -> optional navigation overlay.
 # ROS setup scripts may read unset variables; restore the caller's nounset option.
 _slam_env_nounset=0
 case $- in *u*) _slam_env_nounset=1; set +u ;; esac
@@ -6,6 +6,8 @@ _slam_env_status=0
 for _slam_env_ws in \
   /opt/ros/humble \
   "${HOME:-/home/agi}/aimdk/install" \
+  "${SLAM_WS:+$SLAM_WS/third_party/livox_ws/install}" \
+  "${SLAM_WS:+$SLAM_WS/third_party/ros_deps_ws/install}" \
   "${SLAM_WS:+$SLAM_WS/install}"
 do
   # Overlay setup.bash replays build-time underlays, which may point at a

@@ -76,10 +76,10 @@ ros2 launch fast_lio fastlio_rtabmap_rgb.launch.py \
 
 Confirm localization in this order:
 
-1. `handed off to RTAB-Map: published initialpose`: the cold-start pose has been sent.
-2. `is no longer identity; switching anchor source to RTAB-Map's own TF`: RTAB-Map has taken over continuous localization.
+1. `[localization] Initial pose published, waiting for RTAB-Map takeover`: the cold-start pose has been sent.
+2. `[localization] RTAB-Map took over continuous localization, FAST-LIO provides odometry`: RTAB-Map has taken over continuous localization.
 
-If `waiting for yaw coverage to complete initial localization` repeats, the observations never accumulate the default ~90° of yaw coverage. Stop the launch with **Ctrl+C**, then retry with either option below.
+If `[localization] Waiting for yaw coverage to complete initial localization: observations without waist scan did not reach the default ~90° yaw coverage` repeats, the observations never accumulate the default ~90° of yaw coverage. Stop the launch with **Ctrl+C**, then retry with either option below.
 
 **Option 1: relax the waist-scan coverage gate (recommended, keeps automatic waist scanning)**
 
@@ -163,3 +163,4 @@ Pass arguments as `name:=value` to the main launch file. The defaults below come
 | `use_sim_time` | `false` | Use the ROS simulation clock |
 | `battery_gate_enabled` / `battery_min_percentage` | `true` / `15` | Refuse startup at or below 15% battery; warn and continue if the reading is unavailable |
 | `max_map_count` | `20` | Maximum `.db` count in the mapping directory; nonpositive disables the limit |
+| `console_mode` | `summary` | Terminal shows key stages and errors only; set `full` for complete process output while troubleshooting. Both modes write to `launch.log` in the per-run log directory |

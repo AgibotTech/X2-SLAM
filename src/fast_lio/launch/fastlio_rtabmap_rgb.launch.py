@@ -29,6 +29,7 @@ project_corridor_reghosting_investigation）；视觉词袋从根上解决这个
   参数类型要求。
 """
 
+import logging
 import os
 import re
 import subprocess
@@ -38,20 +39,176 @@ from ament_index_python.packages import get_package_share_directory, get_package
 from launch import LaunchDescription
 from launch.actions import (Shutdown, DeclareLaunchArgument, ExecuteProcess, IncludeLaunchDescription, OpaqueFunction, RegisterEventHandler)
 from launch.conditions import IfCondition
-from launch.event_handlers import OnProcessExit, OnProcessIO
+from launch.event_handlers import OnProcessExit
+from launch.logging import get_logger, launch_config
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
 
-def _forward_filtered_rtabmap_output(event):
-    """Drop the known-harmless opencv-aruco build warning from rtabmap's console output."""
-    for line in event.text.splitlines(keepends=True):
-        if b'not built with opencv-aruco' not in line:
-            sys.stdout.buffer.write(line)
-    sys.stdout.buffer.flush()
-    return None
+# ROS 2 Humble routes output='log' stderr to the console too. Capture both
+# streams in launch.log, then filter only the screen handler, never the record
+# shared with the file handler. Launch already assembles split lines for us.
+class _SlamConsole:
+    _process = re.compile(
+        r'(fastlio_mapping|fastlio_tf_bridge|stereo_dmabuf_bridge|stereo_sync|'
+        r'slam_rtabmap|grid_map_saver|fastlio_pcd_handoff_bridge|'
+        r'fastlio_bbs_relocalizer|fastlio_pcd_localizer_node|waist_scan_helper\.py)'
+        r'-\d+(-stdout|-stderr)?')
+    _error = re.compile(r'\[\s*(?:ERROR|FATAL|CRITICAL)\]|Traceback \(most recent|'
+                        r'terminate called|what\(\):|\b\w*Error:|Segmentation fault|'
+                        r'Assertion .* failed|No space left on device|Permission denied')
+    # While shutting down after Ctrl+C, Python tracebacks and bridge exit
+    # tracebacks are teardown noise; only these real errors should surface.
+    _shutdown_error = re.compile(r'\[\s*(?:ERROR|FATAL|CRITICAL)\]|terminate called|'
+                                 r'what\(\):|Segmentation fault|Assertion .* failed|'
+                                 r'No space left on device|Permission denied')
+
+    def __init__(self, context):
+        self.context = context
+        self.mapping = LaunchConfiguration('mode').perform(context) == 'mapping'
+        self.label = 'mapping' if self.mapping else 'localization'
+        self.log = get_logger(self.label)
+        self.seen = set()
+        self.missed = 0
+        self.stereo_missed = 0
+        self.failed = False
+        self.interrupted = False
+
+    def once(self, key, message, *, warning=False):
+        if key not in self.seen:
+            self.seen.add(key)
+            (self.log.warning if warning else self.log.info)(message)
+
+    def _mapping_save(self, line):
+        if 'Saving database/long-term memory...done!' in line:
+            self.once('db', 'Database saved ' + line.split('done!', 1)[1].strip())
+        elif 'grid_map_saver: saved map to ' in line:
+            self.once('grid', '2D map saved to ' + line.split('saved map to ', 1)[1])
+        elif 'grid_map_saver: no frame received' in line or 'could not resolve an output path' in line:
+            self.once('grid_fail', '2D map was not saved, see launch.log', warning=True)
+        else:
+            return False
+        return True
+
+    def filter(self, record):
+        if record.name == 'slam_checks':
+            return record.levelno >= logging.WARNING
+        if record.name == 'launch':
+            if 'user interrupted with ctrl-c' in record.getMessage():
+                self.interrupted = True
+            return True
+        match = self._process.fullmatch(record.name)
+        if not match:
+            return True
+        node, stream = match.groups()
+        line = re.sub(r'\x1b\[[0-9;]*m', '', record.getMessage())
+        if self.interrupted:
+            # Ctrl+C teardown produces Python tracebacks and non-zero exits
+            # from the bridge; drop those, but keep real errors and the map
+            # save results that are emitted while shutting down.
+            if not stream:
+                return False
+            if node == 'waist_scan_helper.py' and (
+                    '[WARN]' in line or 'waist centered on shutdown' in line):
+                return True
+            if self.mapping and self._mapping_save(line):
+                return False
+            return bool(self._shutdown_error.search(line))
+        if not stream:
+            died = re.search(r'process has died .*exit code (-?\d+)', line)
+            if died:
+                if not self.context.is_shutdown or died[1] != '-2':
+                    self.failed = True
+                    phase = 'Runtime failure' if {'mapping', 'tracking'} & self.seen else 'Startup or initialization failed'
+                    self.log.error(f'{phase}: {node} exited with code {died[1]}, see launch.log')
+                return False
+            return record.levelno >= logging.WARNING
+
+        if node == 'slam_rtabmap' and 'not built with opencv-aruco' in line:
+            return False
+        if 'PCD map runtime checks rejected the map:' in line:
+            self.failed = True
+            self.log.error('Localization failed: PCD map runtime check rejected the map: ' + line.split('rejected the map:', 1)[1])
+            return False
+        if '[FATAL]' in line or '[WAIST_SCAN] handoff blocked' in line:
+            self.failed = True
+        if node == 'stereo_dmabuf_bridge':
+            if '已发布 ' in line:
+                if 'bridge_error' in self.seen:
+                    self.seen.remove('bridge_error')
+                    self.log.info('Stereo bridge recovered camera frames')
+            elif ('recv error:' in line or 'Traceback (most recent call last)' in line
+                  or re.match(r'^\s*\w*(?:Error|Exception):', line)):
+                self.once('bridge_error', 'Stereo bridge is not receiving camera frames; check the camera service, see launch.log',
+                          warning=True)
+                return False
+        if self._error.search(line):
+            return True
+        if node == 'stereo_dmabuf_bridge' and '未使用标定文件，改用 TF 外参' in line:
+            self.once('calibration', 'Stereo bridge uses nominal TF extrinsics; accuracy may be affected', warning=True)
+        if node == 'waist_scan_helper.py':
+            return '[WARN]' in line or 'waist centered on shutdown' in line
+        if 'Did not receive data since' in line and node == 'stereo_sync':
+            self.stereo_missed += 1
+            if self.stereo_missed >= 2:
+                self.once('stereo_missing',
+                          'stereo_sync is not receiving synchronized stereo data; check camera topics and timestamps',
+                          warning=True)
+        elif 'Did not receive data since' in line and node == 'slam_rtabmap':
+            self.missed += 1
+            if self.missed >= 2:
+                self.once('missing', 'RTAB-Map is not receiving synchronized data; check sensors and timestamps', warning=True)
+        if node == 'slam_rtabmap' and re.search(r'rtabmap \(\d+\): Rate=', line):
+            if 'missing' in self.seen:
+                self.log.info('RTAB-Map data reception recovered')
+                self.seen.remove('missing')
+            self.missed = 0
+            if (self.mapping and not self.failed and not self.context.is_shutdown
+                    and re.search(r'local map=[1-9]\d*', line)):
+                self.once('mapping', 'Mapping started, RTAB-Map has generated a local map')
+        elif self.mapping:
+            self._mapping_save(line)
+        elif not self.failed and not self.context.is_shutdown:
+            self.localization(line)
+        return False
+
+    def localization(self, line):
+        if '3D-BBS ready' in line and 'candidate' not in self.seen:
+            self.once('bbs', '3D-BBS ready, waiting for a stationary scan')
+        elif 'Loaded PCD map (' in line:
+            self.once('pcd', 'PCD map loaded, localizing')
+        elif '[PCD_BBS_CANDIDATE] x=' in line:
+            self.once('candidate', 'Candidate pose found, verifying with point cloud matching')
+        elif '[WAIST_SCAN] requested round ' in line:
+            n = line.split('requested round ')[1].split(' ')[0]
+            self.once('scan' + n, f'Waist scan round {n} requested, waiting for center confirmation')
+        elif '[WAIST_SCAN] round ' in line and 'confirmed centered' in line:
+            n = line.split('[WAIST_SCAN] round ')[1].split(' ')[0]
+            self.once('center' + n, f'Waist scan round {n} confirmed centered, continuing localization')
+        elif 'initial assembly window cleared:' in line and 'candidate' in self.seen:
+            self.seen.discard('candidate')
+            self.log.warning('Point cloud match failed in this round, waiting for a new candidate')
+        elif 'cold-start confirmed; waiting' in line:
+            self.once('settle', 'Point cloud localization confirmed, waiting for the robot to settle')
+        elif 'handed off to RTAB-Map: published initialpose' in line:
+            if 'tracking' not in self.seen:
+                self.once('pose', 'Initial pose published, waiting for RTAB-Map takeover')
+        elif "switching anchor source to RTAB-Map's own TF" in line:
+            self.once('tracking', 'RTAB-Map took over continuous localization, FAST-LIO provides odometry')
+        elif 'waiting for yaw coverage to complete initial localization' in line:
+            self.log.warning('Waiting for yaw coverage to complete initial localization: observations without waist scan did not reach the default ~90° yaw coverage')
+        elif 'settle timeout' in line or 'dropping this anchor candidate' in line:
+            self.log.warning(line)
+
+
+def _configure_console(context):
+    if LaunchConfiguration('console_mode').perform(context) == 'summary':
+        console = _SlamConsole(context)
+        launch_config.get_screen_handler().addFilter(console)
+        console.log.info('Starting, detailed log: ' + launch_config.get_log_file_path())
+    return []
 
 
 def _waist_scan_helper_exit(event, context):
@@ -63,11 +220,10 @@ def _waist_scan_helper_exit(event, context):
     """
     code = getattr(event, 'returncode', None)
     if code in (0, None):
-        print('[waist_scan_helper] exited normally (code={})'.format(code),
-              file=sys.stderr)
+        get_logger('slam_checks').info('[waist_scan_helper] exited normally (code={})'.format(code))
         return []
-    print('[waist_scan_helper] failed (code={}); stopping localization '
-          'chain'.format(code), file=sys.stderr)
+    get_logger('slam_checks').error('[waist_scan_helper] failed (code={}); stopping localization '
+          'chain'.format(code))
     return [Shutdown(
         reason='waist_scan_helper exited with code {}'.format(code))]
 
@@ -83,8 +239,8 @@ def _pcd_localizer_exit(event, context):
     code = getattr(event, 'returncode', None)
     if code in (0, None):
         return []
-    print('[pcd_localizer] exited with code {} after a terminal failure; '
-          'stopping localization chain'.format(code), file=sys.stderr)
+    get_logger('slam_checks').error('[pcd_localizer] exited with code {} after a terminal failure; '
+          'stopping localization chain'.format(code))
     return [Shutdown(
         reason='fastlio_pcd_localizer exited with code {}'.format(code))]
 
@@ -199,20 +355,18 @@ def _battery_gate(context, *args, **kwargs):
     min_pct = int(LaunchConfiguration('battery_min_percentage').perform(context))
     pct = _read_battery_percentage(topic, timeout)
     if pct is None:
-        print(
+        get_logger('slam_checks').warning(
             "[battery_gate] WARN: cannot read battery signal from {!r} "
             "(PMU offline / aimdk not sourced / no signal within {}s); "
-            "starting anyway (fail-open).".format(topic, timeout),
-            file=sys.stderr)
+            "starting anyway (fail-open).".format(topic, timeout))
         return []
     if pct <= min_pct:
         raise RuntimeError(
             "[battery_gate] REFUSE to start: battery {!r} is {}% <= threshold "
             "{}%. Charge before mapping/localization.".format(
                 topic, pct, min_pct))
-    print(
-        "[battery_gate] OK: battery {}% > threshold {}%.".format(pct, min_pct),
-        file=sys.stderr)
+    get_logger('slam_checks').info(
+        "[battery_gate] OK: battery {}% > threshold {}%.".format(pct, min_pct))
     return []
 
 
@@ -238,10 +392,9 @@ def _map_count_gate(context, *args, **kwargs):
             "[map_count_gate] REFUSE to start mapping: {!r} already holds {} "
             "map(s) (limit max_map_count={}). Archive/delete some maps before "
             "mapping again.".format(maps_dir, count, max_maps))
-    print(
+    get_logger('slam_checks').info(
         "[map_count_gate] OK: {} map(s) in {!r} (limit {}).".format(
-            count, maps_dir, max_maps),
-        file=sys.stderr)
+            count, maps_dir, max_maps))
     return []
 
 
@@ -662,6 +815,7 @@ def generate_launch_description():
             'use_sim_time': use_sim_time,
             'config_file': config_file,
             'rviz': 'false',
+            'fastlio_output': 'both',
         }.items(),
     )
     # Publishes camera_init -> base_link from FAST-LIO /Odometry and the
@@ -683,7 +837,7 @@ def generate_launch_description():
     # connects both trees.
     tf_bridge = Node(
         package='fast_lio', executable='fastlio_tf_bridge',
-        name='fastlio_tf_bridge', output='screen',
+        name='fastlio_tf_bridge', output='both',
         parameters=[{'tf_lookup_timeout_sec': 0.25}],
     )
 
@@ -691,6 +845,7 @@ def generate_launch_description():
     # Child shells inherit the SDK overlay from the configured agi container.
     stereo_extrinsic_file = LaunchConfiguration('stereo_extrinsic_file')
     stereo_dmabuf_bridge = ExecuteProcess(
+        name='stereo_dmabuf_bridge',
         cmd=[
             'bash', '-c',
             f'python3 {ws_root}/tools/stereo_bridge/stereo_dmabuf_bridge.py'
@@ -699,7 +854,7 @@ def generate_launch_description():
         additional_env={'STEREO_EXTRINSIC_FILE': stereo_extrinsic_file},
         # 校正建不起来时桥接会退出；让整个 launch 一起停，避免空跑出一张空地图。
         on_exit=Shutdown(reason='立体校正未建立：外参文件缺失且 TF 外参不可用'),
-        output='log',
+        output='both',
     )
 
     # waist_scan_helper: 只在 localization 且 waist_scan_enabled=true 时启动。
@@ -711,7 +866,7 @@ def generate_launch_description():
             "'", mode, "' == 'localization' and '", waist_scan_enabled, "' == 'true'",
         ])),
         package='fast_lio', executable='waist_scan_helper.py',
-        name='waist_scan_helper', output='log',
+        name='waist_scan_helper', output='both',
         parameters=[_waist_helper_parameters()],
         # 15 s SIGTERM grace covers a bounded 10 s return plus 2 s service
         # cleanup; SIGKILL only after that (power loss/SIGKILL cannot guarantee
@@ -741,7 +896,7 @@ def generate_launch_description():
     # pcd_occupancy_map_provider 做视觉辅助回环判断。
     stereo_sync_node = Node(
         package='rtabmap_sync', executable='stereo_sync',
-        name='stereo_sync', output='screen',
+        name='stereo_sync', output='both',
         parameters=[{
             'use_sim_time': use_sim_time,
             'approx_sync': True,
@@ -879,7 +1034,7 @@ def generate_launch_description():
     mapping_node = Node(
         condition=IfCondition(PythonExpression(["'", mode, "' == 'mapping'"])),
         package='rtabmap_slam', executable='rtabmap',
-        namespace='rtabmap', name='rtabmap', output='log',
+        namespace='rtabmap', name='rtabmap', output='both',
         parameters=[
             rtabmap_params,
             {
@@ -905,17 +1060,8 @@ def generate_launch_description():
         ],
         arguments=['-d'],
         # 限制 rtabmap 内部 OpenMP/TBB 并行线程，压多核 CPU 尖峰(配合 executor_num_threads=2)
+        exec_name='slam_rtabmap',
         prefix='env OMP_NUM_THREADS=2 TBB_NUM_THREADS=2',
-    )
-
-    # rtabmap prints an ERROR line per parseParameters() call because this build
-    # lacks opencv-aruco; harmless (no ArUco markers used), but noisy for customers.
-    mapping_node_output_filter = RegisterEventHandler(
-        OnProcessIO(
-            target_action=mapping_node,
-            on_stdout=_forward_filtered_rtabmap_output,
-            on_stderr=_forward_filtered_rtabmap_output,
-        )
     )
 
     # mapping 阶段：建图结束(收到SIGINT正常关闭)时，把 /rtabmap/map 最后一帧原样存成
@@ -925,7 +1071,7 @@ def generate_launch_description():
         condition=IfCondition(PythonExpression([
             "'", mode, "' == 'mapping' and '", grid_map_saver_enabled, "'.lower() == 'true'"])),
         package='fast_lio', executable='grid_map_saver',
-        name='grid_map_saver', output='screen',
+        name='grid_map_saver', output='both',
         parameters=[{
             'use_sim_time': use_sim_time,
             'output_path': ParameterValue(grid_map_saver_output_path, value_type=str),
@@ -942,7 +1088,7 @@ def generate_launch_description():
         package='fastlio_bbs_localization',
         executable='fastlio_bbs_relocalizer',
         name='fastlio_bbs_relocalizer',
-        output='screen',
+        output='both',
         parameters=[{
             'use_sim_time': use_sim_time,
             'database_path': database_path,
@@ -971,7 +1117,7 @@ def generate_launch_description():
         package='fastlio_pcd_localization',
         executable='fastlio_pcd_localizer_node',
         name='fastlio_pcd_localizer',
-        output='screen',
+        output='both',
         parameters=[{
             'use_sim_time': use_sim_time,
             'pcd_path': pcd_map_path,
@@ -1062,7 +1208,7 @@ def generate_launch_description():
             "'", mode, "' == 'localization'",
         ])),
         package='rtabmap_slam', executable='rtabmap',
-        namespace='rtabmap_map_provider', name='rtabmap_map_provider', output='screen',
+        namespace='rtabmap_map_provider', name='rtabmap_map_provider', output='both',
         parameters=[
             rtabmap_params,
             {
@@ -1115,6 +1261,7 @@ def generate_launch_description():
             ('initialpose', '/initialpose'),
         ],
         # 限制 rtabmap 内部 OpenMP/TBB 并行线程，压多核 CPU 尖峰(配合 executor_num_threads=2)
+        exec_name='slam_rtabmap',
         prefix='env OMP_NUM_THREADS=2 TBB_NUM_THREADS=2',
     )
 
@@ -1128,7 +1275,7 @@ def generate_launch_description():
             "'", mode, "' == 'localization'",
         ])),
         package='fast_lio', executable='fastlio_pcd_handoff_bridge',
-        name='fastlio_pcd_handoff_bridge', output='screen',
+        name='fastlio_pcd_handoff_bridge', output='both',
         parameters=[{
             'use_sim_time': use_sim_time,
             'imu_topic': '/aima/hal/sensor/lidar_chest_front/imu',
@@ -1141,6 +1288,9 @@ def generate_launch_description():
 
     return LaunchDescription([
         declare_mode,
+        DeclareLaunchArgument(
+            'console_mode', default_value='summary', choices=['summary', 'full'],
+            description='终端输出关键状态或完整日志，两种模式均写入 launch.log。'),
         declare_use_sim_time,
         declare_config_file,
         declare_database_path,
@@ -1224,6 +1374,7 @@ declare_rgbd_kp_max_features,
         declare_battery_gate_timeout_sec,
         declare_max_map_count,
         declare_stereo_extrinsic_file,
+        OpaqueFunction(function=_configure_console),
         OpaqueFunction(function=_battery_gate),
         OpaqueFunction(function=_map_count_gate),
         OpaqueFunction(function=_validate_mode),
@@ -1232,7 +1383,6 @@ declare_rgbd_kp_max_features,
         stereo_dmabuf_bridge,
         stereo_sync_node,
         mapping_node,
-        mapping_node_output_filter,
         grid_map_saver,
         pcd_occupancy_map_provider,
         pcd_handoff_bridge,

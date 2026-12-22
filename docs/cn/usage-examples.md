@@ -74,12 +74,12 @@ ros2 launch fast_lio fastlio_rtabmap_rgb.launch.py \
   database_path:="./rtabmap_maps/$MAP_NAME.db"
 ```
 
-确认定位成立，按顺序看两个日志：
+确认定位成立，按顺序看两个状态提示：
 
-1. `handed off to RTAB-Map: published initialpose`：冷启动位姿已发出。
-2. `is no longer identity; switching anchor source to RTAB-Map's own TF`：RTAB-Map 已接管持续定位。
+1. `[localization] Initial pose published, waiting for RTAB-Map takeover`：冷启动位姿已发出。
+2. `[localization] RTAB-Map took over continuous localization, FAST-LIO provides odometry`：RTAB-Map 已接管持续定位。
 
-若反复出现 `waiting for yaw coverage to complete initial localization`，说明观测累计不到默认约 90° 的朝向覆盖。先在启动终端按 **Ctrl+C** 结束，再按下面任一种方式重试。
+若反复出现 `[localization] Waiting for yaw coverage to complete initial localization: observations without waist scan did not reach the default ~90° yaw coverage`，说明观测累计不到默认约 90° 的朝向覆盖。先在启动终端按 **Ctrl+C** 结束，再按下面任一种方式重试。
 
 **方式一：放宽摆腰覆盖门槛（推荐，保留自动摆腰）**
 
@@ -163,3 +163,4 @@ ros2 run tf2_ros tf2_echo map body_zup
 | `use_sim_time` | `false` | 使用 ROS 仿真时钟 |
 | `battery_gate_enabled` / `battery_min_percentage` | `true` / `15` | 电量小于或等于 15% 拒绝启动，读不到时告警放行 |
 | `max_map_count` | `20` | 建图目录 `.db` 数量上限，非正值取消限制 |
+| `console_mode` | `summary` | 终端只显示关键阶段与错误；排障时设为 `full` 显示各进程完整输出。两种模式都写入本次启动目录的 `launch.log` |

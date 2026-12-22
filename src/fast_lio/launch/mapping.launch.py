@@ -37,7 +37,7 @@ def generate_launch_description():
             package='fast_lio', executable='fastlio_mapping',
             parameters=[PathJoinSubstitution([config_path, config_file]),
                         {'use_sim_time': ParameterValue(use_sim_time, value_type=bool)}],
-            output='screen'),
+            output=LaunchConfiguration('fastlio_output', default='screen')),
         Node(
             package='rviz2', executable='rviz2',
             arguments=['-d', rviz_cfg],
