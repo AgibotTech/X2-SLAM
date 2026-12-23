@@ -4,14 +4,13 @@
 
 [![AgiBot X2 SLAM mapping demo](docs/assets/mapping-cover.png)](docs/assets/mapping.mp4)
 
-## 1. What it does
+## 1. Overview
 
-Mapping and localization for the AgiBot X2:
+SLAM stands for simultaneous localization and mapping. This project lets the AgiBot X2 use lidar, an inertial measurement unit (IMU), and stereo cameras to build a map and find its position on an existing map. Mapping saves a database and a 2D grid that navigation can use. You can also export a point cloud (PCD) from the database.
 
-- **Mapping**: RTAB-Map stereo + lidar, producing `.db`, a 2D occupancy grid, and PCD.
-- **Localization**: cold-start localization against the same map, with PCD / 3D-BBS global relocalization.
+The project uses FAST-LIO2 for lidar odometry, RTAB-Map for mapping, and 3D-BBS for global localization. It adds X2 sensor integration, map export, and a startup localization workflow.
 
-See [Usage examples](docs/en/usage-examples.md) for how to start mapping and localization.
+**First run:** Start with [Getting started](docs/en/getting-started.md). The first mapping example needs live X2 sensor data; no offline sample dataset is included.
 
 ## 2. Platform and versions
 
@@ -31,13 +30,9 @@ testing, and bear all consequences of using this module.
 
 Confirm the following before use:
 
-1. **Disable the native SLAM.** Native navigation is a group of programs (`slam`, `map_manager`, `pnc`,
-   `perception`), each started and stopped independently. Stop only the `slam` program that conflicts with this
-   module and leave the rest running. See [Usage examples](docs/en/usage-examples.md#1-prepare) for the on-site steps.
+1. **Confirm the vendor-side operating state before launch.** Native navigation and any competing SLAM task must not publish conflicting transforms, while the lidar, cameras, and robot TF publishers must remain available. This repository does not configure firmware modes and does not include a verified public procedure for stopping, switching, reading back, or restoring vendor tasks. Do not guess service names or stop processes based on this README; have the site maintainer confirm the exact procedure for the installed firmware. See [Getting started](docs/en/getting-started.md#5-check-the-live-sensor-inputs) for the read-only checks.
 
-2. **Works with closed-source PnC and perception.** This module only provides localization and mapping, publishing
-   the `map → body_zup` TF and map files. The downstream navigation stack can be the robot's closed-source PnC or
-   any other navigation stack.
+2. **Validate downstream integration separately.** This is a mapping and localization module, not a navigation controller. It provides a `map → body_zup` transform chain and map files; neither proves compatibility with a particular navigation or perception stack.
 3. **Motion risk.** Localization scans the waist by default, so the robot may move physically. An on-site operator must
    confirm that the area is clear, that no teleoperation is conflicting, and that the hardware emergency stop is
    reachable at all times, and must run it personally.
@@ -56,7 +51,7 @@ Download the SDK and version information from the AgiBot X2 site:
 
 Place the SDK at `/home/agi/aimdk` and confirm `src/aimdk_msgs` exists. Import the ARM64 base image `agi/aimdk-dev:dev` in advance.
 
-Keep this repository under a non-hidden first-level directory of `/home/agi`, for example `/home/agi/projects/slam`; the launch scripts mount that path.
+The SDK path above is required by the scripts. Your checkout path is a choice; `~/projects/slam` is only an example. See [mount rules](docs/en/getting-started.md#1-prepare-the-environment).
 
 ## 5. Upstream projects and modifications
 
@@ -85,15 +80,15 @@ MiniZip security backport. Source commits, per-file SHA-256 values, and license 
 
 For a first deployment, start with Getting started and complete the environment setup, image build, container start, and build:
 
-- [Getting started](docs/en/getting-started.md) — Environment, container build, dependency mirrors, and verification
-- [Usage examples](docs/en/usage-examples.md) — Mapping, PCD export, localization, and launch arguments
+- [Getting started](docs/en/getting-started.md) — Setup, dependency sources, read-only sensor checks, and first map
+- [Usage examples](docs/en/usage-examples.md) — PCD export, stationary localization, and launch arguments
 - [Interfaces](docs/en/interfaces.md) — Sensors, inputs, and outputs
 - [Architecture](docs/en/architecture.md) — Mapping and localization sequences
 - [FAQ](docs/en/faq.md) — Build, mount, stereo, and localization troubleshooting
 
 ## 7. Licenses
 
-Original code and documentation in this repository are licensed under [Mulan PSL v2](LICENSE).
+The root [LICENSE](LICENSE) contains the Mulan PSL v2 text. Its intended scope is original project work only; copyright ownership, external authorization, and release approval are still under review.
 Third-party components (FAST-LIO, RTAB-Map, 3D-BBS, Scan Context, Livox, OpenCV, and others) follow their own
 licenses; see [Third-party notices](THIRD_PARTY_NOTICES.md).
 

@@ -18,12 +18,14 @@
 - If HTTP/1.1 shallow-clone attempts are exhausted, shallow-clone the reported URL and tag on a machine with network access. Copy the checkout, including `.git`, to the `third_party/` subdirectory named in the error. The script checks `origin` and `HEAD`. If an existing checkout has a different origin, version, or incompatible patches, review and preserve local changes first.
 - For a missing `rtabmap/utilite/UPlot.h`, check that the Qt development dependencies are installed and CMake can find Qt. Reconfigure in a clean build directory with `WITH_QT=ON`.
 - If the build runs out of memory, run `JOBS=1 bash container/build.sh` inside the container. If `--slam-only` reports missing installed dependencies, complete a full build first. See the [build steps and pinned versions](getting-started.md#4-build-and-verify).
-- If apt times out or GitHub is unreachable, switch to a mirror as described in [dependencies and download sources](getting-started.md#3-dependencies-and-download-sources); the repository ships no mirror configuration.
+- If apt times out or GitHub is unreachable, use only an approved source and verify the dependency as described in [dependencies and download sources](getting-started.md#3-dependencies-and-download-sources); the repository ships no mirror configuration.
 
 ## 3. Packages or topics are missing
 
 - If `aimdk_msgs` is missing, check that `/home/agi/aimdk/src/aimdk_msgs` is readable inside the container and the SDK matches the firmware generation. Open a new container Bash after building and check the resolved path with `ros2 pkg prefix aimdk_msgs`. If the script reports a legacy `third_party/aimdk_msgs` overlay, remove it from the environment setup.
 - If container startup warns `no system DDS profile`, check that `agi` can read `/home/agi/.aima/env/super_client.xml` or `/home/agi/.aima/env/ros_dds_configuration.xml` on the host. The script mounts the first readable file at `/etc/ros_dds_configuration.xml`. If neither is readable, Fast DDS uses its defaults and may fail to discover robot topics.
+
+- If the packages resolve but sensor data is missing, repeat the [read-only checks](getting-started.md#5-check-the-live-sensor-inputs) and confirm the firmware state with the site maintainer. A listed topic or existing camera socket alone does not prove data arrives.
 
 ## 4. Container configuration conflict or new directory missing
 

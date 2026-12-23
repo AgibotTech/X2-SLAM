@@ -1,4 +1,9 @@
-# Session A/B/C integration
+# Session A/B/C integration (historical design record)
+
+> This file records the Session A/B/C integration design and source-level contract. It is not a
+> vendor operating procedure and does not verify any robot-mode transition or hardware behavior.
+> For the current launch wiring, see the [main launch file](../../../src/fast_lio/launch/fastlio_rtabmap_rgb.launch.py)
+> and [usage examples](../../../docs/en/usage-examples.md).
 
 The production package owns one public contract in `interfaces.hpp`: `RegistrationBackend`,
 `MapManager`, `RegistrationResult`, `LocalMapResult`, `Pose`, and
@@ -49,17 +54,19 @@ a changed PCD. RTAB-Map database growth does not grow the localization PCD. A fu
 incremental path must explicitly optimize, export a new global PCD snapshot, build its
 0.1/0.2 m indices, and then atomically switch versions.
 
-The optional RTAB-Map DB is used only by the occupancy-map provider. When present, launch
-copies it to a private `/tmp/fastlio_pcd_map_provider_*` path; that process has
-`publish_tf=false` and does not participate in localization. If no DB is available, PCD
-localization still starts and launch prints that it will not provide `/map`. In that
-case an independent map server must be supplied for Nav2. The robot base stack also
-advertises `/map` from `/costmap_ros_node`, but it produced no cached grid during the
-integration check. Do not enable a second active map source.
+The historical wiring used a separate DB-backed occupancy provider. It is **not** the
+current main launch. `mode:=localization` now opens `database_path` directly in RTAB-Map
+(no temporary copy), consumes the confirmed `/initialpose` and sensor streams, and publishes
+its grid on `/rtabmap/map`, not `/map`. The PCD registration algorithm still does not read
+the DB, but the main localization workflow needs a matching DB for RTAB-Map to take over.
+Prefer a working copy of the DB if you need to preserve the original unchanged.
 
-In PCD mode BBS and the map provider cannot publish localization TF. The PCD localizer
-is the only configured owner of `map -> camera_init`, and `pcd_publish_tf` remains false
-by default until a live three-frame confirmation and TF authority check are completed.
+With the main launch defaults, BBS supplies a candidate, the PCD localizer confirms it and
+publishes `/initialpose`, the handoff bridge supplies a temporary `map -> camera_init`
+correction, and RTAB-Map takes over continuous publication of that correction. The main
+launch defaults `pcd_publish_tf` to `false`; the standalone node and its shipped YAML default
+`publish_tf` to `true`. Do not run the standalone configuration alongside another publisher
+of the same transform.
 
 Inputs: `/cloud_registered_body_zup`, `/fastlio_bbs_relocalizer/global_pose`, and TF
 `camera_init -> body_zup`. Outputs: `/pcd_localizer/pose`, `/pcd_localizer/status`,

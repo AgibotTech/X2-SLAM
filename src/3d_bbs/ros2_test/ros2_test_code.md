@@ -53,22 +53,20 @@ ros2 bag play <ros2 bag file path>
  *=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*
 ```
 **4. Click the localize button**  
-<img alt="click_loc" src="../figs/click_loc.png" width="10%">
 
 Localizer uses the LiDAR scan taken just before the button click.  
 The red point cloud is the matched source point.  
 
-<img alt="rviz2_test" src="../figs/rviz2_test.png" width="50%">
 
 **5. (Optional) Load voxelmap coordinates directly**  
 You can save the voxelmaps coordinates and skip 3D-BBS voxel construction if you reuse the same parameters of `min_level_res` and `max_level`.  
-Please refer to step 5 of [test_code.md](./test/test_code.md)  
+Please refer to step 5 of [test_code.md](../test/test_code.md)
 After saving the voxelmaps, please try 3. Run again.
 
 </div></details>
 
 ### Silent tutorial video
-[![video](../figs/rviz2_test_thumbnail.png)](https://youtu.be/AmQ1u77ws-g)
+[RViz2 demo video](https://youtu.be/AmQ1u77ws-g)
 
 ## B. Iridescence
 ### Procedure
@@ -133,23 +131,21 @@ ros2 bag play <ros2 bag file path>
  *=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*
 ```
 **4. Click the localize button**  
-<img alt="iridescence_click" src="../figs/iridescence_click.png" width="10%">
 
 Localizer uses the LiDAR scan taken just before the button click.  
 The red point cloud is the matched source point.  
 By pressing "Ctrl+M", a hidden menu bar appears.
 
-<img alt="riridescence_test" src="../figs/iridescence_test.png" width="50%">
 
 **5. (Optional) Load voxelmap coordinates directly**  
 You can save the voxelmaps coordinates and skip 3D-BBS voxel construction if you reuse the same parameters of `min_level_res` and `max_level`.  
-Please refer to step 5 of [test_code.md](./test/test_code.md)
+Please refer to step 5 of [test_code.md](../test/test_code.md)
 After saving the voxelmaps, please try 3. Run again.
 
 </div></details>
 
 ### Silent tutorial video
-[![video](../figs/iridescence_test_thumbnail.png)](https://youtu.be/k2DZ2q2ZhOs)
+[Iridescence demo video](https://youtu.be/k2DZ2q2ZhOs)
 
 ## Conditions for demonstrating 3D-BBS performance on your own data
 - Keep the robot with the sensor stationary.

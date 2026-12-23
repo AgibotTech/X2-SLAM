@@ -25,8 +25,9 @@ Refinement is constrained point-to-plane SE(2): only x/y/yaw change; z/roll/pitc
 at the gravity-aligned initial values. Planar diagnostics use `q=[tx,ty,5*yaw]` and
 `J3=[nx,ny,(p cross n)_z/5]`; full-6 condition is diagnostic only.
 
-`publish_tf` defaults false. In the unified PCD launch, RTAB-Map localization and its scan
-gate are absent. A separate DB-backed RTAB-Map instance has all sensor subscriptions and
-`publish_tf` disabled and is retained only to publish the stored occupancy grid `/map`.
-Thus occupancy-map publication and localization TF ownership are separate responsibilities.
+The original design separated PCD localization TF from a DB-backed occupancy provider.
+That wiring is historical. For the current main launch, see the [integration notes](integration.md):
+RTAB-Map takes over continuous localization after the confirmed `/initialpose` and publishes
+`/rtabmap/map`. The main launch sets `pcd_publish_tf=false` by default; the standalone node/YAML
+has a different default (`publish_tf=true`).
 

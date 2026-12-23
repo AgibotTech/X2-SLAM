@@ -2,7 +2,7 @@
 
 **简体中文** | [English](THIRD_PARTY_NOTICES.md)
 
-本仓库中由 AgiBot 原创的代码和文档以根目录 [LICENSE](LICENSE) 的木兰宽松许可证第 2 版授权。
+根目录 [LICENSE](LICENSE) 存放木兰宽松许可证第 2 版文本，拟仅用于本项目原创代码和文档。
 该许可证的版权归属与对外授权范围仍须由公司最终确认，详见 [LICENSES-cn.md](LICENSES-cn.md#公开前待办)。
 本文件列出随仓库包含的第三方代码、随 Git 保存的二进制快照，以及构建时由脚本另行下载的外部依赖。
 

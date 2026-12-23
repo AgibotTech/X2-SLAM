@@ -6,7 +6,7 @@
 本文件是许可清单与审核记录，不是对整仓库或镜像的统一授权，也不改变已有上游许可。
 贡献署名不等于版权归属；原创代码的权利人及对外授权范围须由公司确认。
 
-根目录 [LICENSE](LICENSE) 采用木兰宽松许可证第 2 版，**仅覆盖 AgiBot 原创的代码与文档**；
+根目录 [LICENSE](LICENSE) 存放木兰宽松许可证第 2 版文本，拟**仅用于 AgiBot 原创代码和文档**，版权归属和授权仍待确认；
 FAST-LIO、RTAB-Map、3D-BBS、Scan Context、Livox、OpenCV 等第三方部分仍适用各自许可，
 清单见 [THIRD_PARTY_NOTICES-cn.md](THIRD_PARTY_NOTICES-cn.md)。根 LICENSE 的存在不改变下文
 各组件尚待确认的事项，也不构成对第三方代码的重新授权。

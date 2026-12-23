@@ -5,6 +5,7 @@
 1. [Sensors](#1-sensors)
 2. [Inputs](#2-inputs)
 3. [Outputs](#3-outputs)
+4. [Map manifest](#4-map-manifest)
 
 [简体中文](../cn/interfaces.md) · [Usage examples](usage-examples.md) · [Architecture](architecture.md)
 
@@ -46,3 +47,15 @@ Names and wiring follow the main launch defaults for AimDK 1.2 and were checked 
 | `.db`, `.yaml` + `.pgm`, `.pcd` | Map files | Mapping writes the database. With grid saving enabled and a grid received, the 2D map is written on normal exit. The export tool generates the PCD from the same database |
 
 Internal topics include `/stereo_bridge/{left,right}/image_rect` (`sensor_msgs/msg/Image`), `/stereo_bridge/{left,right}/camera_info` (`sensor_msgs/msg/CameraInfo`, Reliable and Transient Local), and `/rgbd_image` (`rtabmap_msgs/msg/RGBDImage`). In localization, BBS supplies a candidate on `/fastlio_bbs_relocalizer/global_pose` (`geometry_msgs/msg/PoseStamped`). After confirmation, the PCD node publishes `/initialpose` (`geometry_msgs/msg/PoseWithCovarianceStamped`, frame `map`) to RTAB-Map and the handoff bridge. Confirm the handoff log and fresh TF before connecting downstream modules. [Localization handoff bridge](../../src/fast_lio/src/fastlio_pcd_handoff_bridge.cpp) · [PCD localization node](../../src/fastlio_pcd_localization/src/fastlio_pcd_localizer_node.cpp) · [Grid saver](../../src/fast_lio/src/grid_map_saver.cpp) · [PCD exporter](../../src/fast_lio/src/rtabmap_export_pcd.cpp)
+
+## 4. Map manifest
+
+`pcd_map_manifest` points to optional audit metadata, not to an input map. If blank, the localizer looks for `map_manifest.yaml` beside `pcd_map_path`. The PCD exporter does not write it and it is not required for first use. If you keep your own audit metadata, use the container-visible paths and only record measured values.
+
+| Field | How the runtime uses it |
+| --- | --- |
+| `map_frame` | An explicit frame other than `map` stops PCD map loading. A missing field produces a warning. |
+| `pcd_path`, `voxel_layers`, `point_count`, `bounds_min` / `bounds_max` | Compared when present (both bounds are needed). Stale or invalid geometry metadata yields audit warnings. |
+| Database path and PCD/DB hash fields | Not used to select a DB or verify file integrity. `pcd_allow_unverified_map` is retained for compatibility and does not change this behavior. |
+
+The localizer still checks that the selected PCD is readable and has enough finite points and valid XY bounds. The main `localization` launch separately opens `database_path` for RTAB-Map. Supply the DB and PCD from the same mapping run; the optional manifest does not enforce that pairing. See the [map loader](../../src/fastlio_pcd_localization/src/map_manager.cpp) and [integration history](../../src/fastlio_pcd_localization/docs/integration.md).

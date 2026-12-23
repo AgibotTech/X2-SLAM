@@ -6,7 +6,7 @@ This project is planned for public release as the AgiBot X2 SLAM solution, and *
 This file is the license inventory and review record; it is not a unified license for the whole repository or image, and it does not change the existing upstream licenses.
 Contribution credit is not copyright ownership; the rights holder and external authorization scope of the original code must be confirmed by the company.
 
-The root [LICENSE](LICENSE) applies Mulan PSL v2 **only to original AgiBot code and documentation**. FAST-LIO, RTAB-Map,
+The root [LICENSE](LICENSE) contains the Mulan PSL v2 text, intended **only for original AgiBot code and documentation**, subject to confirmation of rights and authorization. FAST-LIO, RTAB-Map,
 3D-BBS, Scan Context, Livox, OpenCV, and other third-party parts keep their own licenses; see
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The root LICENSE does not resolve the open items below and does not
 relicense third-party code.

@@ -18,12 +18,14 @@
 - HTTP/1.1 浅克隆重试耗尽时，可在联网机器按脚本报出的地址和标签浅克隆，连同 `.git` 复制到报错指定的 `third_party/` 子目录。脚本核对 `origin` 和 `HEAD`。若已有目录的来源、版本或补丁不符，先检查并保留本地改动。
 - 缺少 `rtabmap/utilite/UPlot.h` 时，检查 Qt 开发依赖是否齐全、CMake 是否找到 Qt，再用干净构建目录和 `WITH_QT=ON` 重新配置。
 - 编译因内存不足中断时，在容器内使用 `JOBS=1 bash container/build.sh`。若 `--slam-only` 报已安装依赖缺失，先完成完整构建。固定版本和命令见[上手指南](getting-started.md#4-编译和验证)。
-- apt 源超时或 GitHub 无法访问时，按[依赖与下载源](getting-started.md#3-依赖与下载源)自行更换；仓库不内置镜像站。
+- apt 源超时或 GitHub 无法访问时，仅使用经批准并核验的来源，方法见[依赖与下载源](getting-started.md#3-依赖与下载源)；不推荐未经核实的镜像。
 
 ## 3. 找不到包或收不到话题
 
 - `aimdk_msgs` 缺失时，确认容器内可读 `/home/agi/aimdk/src/aimdk_msgs`，SDK 与固件同代。构建后重开容器 Bash，并用 `ros2 pkg prefix aimdk_msgs` 核对解析路径。若提示旧 `third_party/aimdk_msgs` 覆盖层，先移除加载它的环境配置。
 - 容器提示 `no system DDS profile` 时，在宿主机检查 `/home/agi/.aima/env/super_client.xml` 或 `/home/agi/.aima/env/ros_dds_configuration.xml` 是否对 `agi` 可读。脚本选用第一个可读文件，挂载到 `/etc/ros_dds_configuration.xml`。两份都不可读时使用 Fast DDS 默认配置，可能发现不了机器人话题。
+
+- 能找到包但收不到数据时，按[只读检查](getting-started.md#5-只读检查实时传感器)逐项验证，并请现场维护方确认固件状态。仅看到话题名或相机套接字存在不代表有数据。
 
 ## 4. 容器配置冲突或看不到新目录
 

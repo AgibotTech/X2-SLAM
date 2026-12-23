@@ -5,6 +5,7 @@
 1. [使用的传感器](#1-使用的传感器)
 2. [输入接口](#2-输入接口)
 3. [输出接口](#3-输出接口)
+4. [地图清单](#4-地图清单)
 
 [English](../en/interfaces.md) · [使用示例](usage-examples.md) · [架构说明](architecture.md)
 
@@ -46,3 +47,15 @@
 | `.db`、`.yaml` + `.pgm`、`.pcd` | 地图文件 | 建图写入数据库，启用保存且收到栅格时在正常退出中写出二维底图。PCD 由导出工具从同源数据库生成 |
 
 模块内部配线包括 `/stereo_bridge/{left,right}/image_rect`（`sensor_msgs/msg/Image`）、`/stereo_bridge/{left,right}/camera_info`（`sensor_msgs/msg/CameraInfo`，Reliable、Transient Local）及 `/rgbd_image`（`rtabmap_msgs/msg/RGBDImage`）。在定位模式，BBS 的 `/fastlio_bbs_relocalizer/global_pose`（`geometry_msgs/msg/PoseStamped`）提供候选，确认后 PCD 节点向 RTAB-Map 和交接桥发布 `/initialpose`（`geometry_msgs/msg/PoseWithCovarianceStamped`，`map` 帧）。确认交接日志和持续更新的 TF 后再用于下游。[定位交接桥](../../src/fast_lio/src/fastlio_pcd_handoff_bridge.cpp) · [PCD 定位节点](../../src/fastlio_pcd_localization/src/fastlio_pcd_localizer_node.cpp) · [栅格保存器](../../src/fast_lio/src/grid_map_saver.cpp) · [PCD 导出器](../../src/fast_lio/src/rtabmap_export_pcd.cpp)
+
+## 4. 地图清单
+
+`pcd_map_manifest` 指向可选审计信息，并非地图输入。留空时，定位节点会在 `pcd_map_path` 同目录找 `map_manifest.yaml`。PCD 导出器不会生成它，首跑不需要创建。若自行保存审计信息，请使用容器内可访问的路径，只记录有依据的值。
+
+| 字段 | 运行时如何处理 |
+| --- | --- |
+| `map_frame` | 显式填写非 `map` 值会阻止 PCD 加载；缺少该字段只告警。 |
+| `pcd_path`、`voxel_layers`、`point_count`、`bounds_min` / `bounds_max` | 存在时核对（边界需上下限都有）。几何元数据过期或无效会产生审计告警。 |
+| 数据库路径、PCD/DB 哈希字段 | 不用于选择数据库或校验文件完整性。`pcd_allow_unverified_map` 仅为兼容保留，不改变这些行为。 |
+
+定位节点仍检查所选 PCD 能否读取、是否有足够的有限坐标点和有效 XY 范围。主 `localization` 入口另用 `database_path` 为 RTAB-Map 打开数据库。请选用同一次建图的 DB 和 PCD；可选清单不会强制验证这两个文件是否配对。参见[地图加载器](../../src/fastlio_pcd_localization/src/map_manager.cpp)和[历史集成记录](../../src/fastlio_pcd_localization/docs/integration.md)。

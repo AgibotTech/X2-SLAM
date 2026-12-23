@@ -17,7 +17,6 @@
 ```
 
 ## 🔍 Quick understanding about 3D-BBS
-<img alt="overview" src="figs/overview.jpg" width="50%">
 
 ### Task
 - 3D global localization for such as robot's initial pose estimation
@@ -73,10 +72,9 @@ The hardware configuration (Intel Core i7-10700K 3.8GHz, 32GB RAM, and NVIDIA Ge
   - (All bbs3d dependencies)
   - ros2 humble
 
-### Support Docker 🐳 
+### Container instructions
 
-If nvidia driver is 525.60.11 or higher, try docker!  
-For more information, you can check [docker_start.md](./docker/docker_start.md)  
+The upstream Docker guide is not included in this copy. For the X2 deployment workflow, see [Getting started](../../docs/en/getting-started.md).
 
 ## 🌟 3D-BBS core source code
 ### Build and Install
@@ -103,11 +101,9 @@ sudo make install
 
 ## 📋 Test code
 See [test_code.md](./test/test_code.md)  
-<img alt="overview" src="figs/test_topreadme.png" width="40%">
 
 ## 🤖 ROS 2 test code
 See [ros2_test_code.md](./ros2_test/ros2_test_code.md)  
-<img alt="overview" src="figs/rviz2_test_topreadme.png" width="40%">
 
 
 ## 💻 Use 3D-BBS in your cmake project
