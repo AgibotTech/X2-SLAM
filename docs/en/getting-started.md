@@ -1,4 +1,4 @@
-# SLAM getting started
+# Getting started with X2 SLAM
 
 ## Contents
 
